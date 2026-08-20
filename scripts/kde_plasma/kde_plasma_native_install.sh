@@ -51,8 +51,9 @@ if echo "$gpu_blob" | grep -qEiq "adreno|qcom|sm8[0-9]"; then
         vulkan-loader-generic mesa-demos glmark2
     echo "[+] Native Adreno GPU acceleration ready (kdestart-native.sh zink)."
 else
-    echo "[*] Non-Adreno GPU — skipping native Turnip stack (VirGL set up separately)."
-    pkg install -y mesa mesa-vulkan-icd-swrast mesa-demos glmark2
+    echo "[*] Non-Adreno GPU — installing Mesa + VirGL fallback (virglrenderer-android, angle-android)..."
+    pkg install -y mesa mesa-vulkan-icd-swrast \
+        virglrenderer virglrenderer-android angle-android mesa-demos glmark2
 fi
 
 echo

@@ -93,6 +93,8 @@ case "$GPU_MODE" in
         ;;
     virgl)
         # VirGL passthrough. Requires: virglrenderer-android (+ angle-android for ANGLE).
+        # Start the virgl test server (EGL surfaceless + GLES) before Plasma launches,
+        # so GALLIUM_DRIVER=virpipe below can actually reach the GPU.
         export GALLIUM_DRIVER=virpipe
         export MESA_NO_ERROR=1
         export MESA_GL_VERSION_OVERRIDE=4.3COMPAT
@@ -100,6 +102,9 @@ case "$GPU_MODE" in
         export LIBGL_DRI3_DISABLE=1
         export VIRGL_GPU_NUM=1
         export KWIN_COMPOSE=Q
+        pkill -f virgl_test_server 2>/dev/null
+        virgl_test_server_android --use-egl-surfaceless --use-gles >/dev/null 2>&1 &
+        sleep 1
         ;;
     software)
         # llvmpipe software rendering — diagnostics only.
