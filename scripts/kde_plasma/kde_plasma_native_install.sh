@@ -36,6 +36,25 @@ pkg install -y \
     konsole dolphin kio-extras kde-cli-tools \
     xorg-setxkbmap xorg-xrandr openbox
 
+# --- GPU: Adreno native Turnip + Zink ---------------------------------------
+# Detect Adreno (Snapdragon) and install the native Vulkan/GL stack.
+# CRITICAL: purge the old tur 'mesa-zink' package first — it conflicts with
+# 'mesa' and ships a 2023 megadriver that breaks GL entirely
+# (libGL error: failed to create dri screen). The correct native stack is
+# mesa + mesa-vulkan-icd-freedreno (Turnip), driven through Zink.
+gpu_blob="$(getprop ro.hardware 2>/dev/null) $(getprop ro.hardware.vulkan 2>/dev/null) \
+          $(getprop ro.soc.model 2>/dev/null)"
+if echo "$gpu_blob" | grep -qEiq "adreno|qcom|sm8[0-9]"; then
+    echo "[*] Adreno detected — installing native Turnip + Zink GPU stack..."
+    pkg remove -y mesa-zink 2>/dev/null || true
+    pkg install -y mesa mesa-vulkan-icd-freedreno mesa-vulkan-icd-swrast \
+        vulkan-loader-generic mesa-demos glmark2
+    echo "[+] Native Adreno GPU acceleration ready (kdestart-native.sh zink)."
+else
+    echo "[*] Non-Adreno GPU — skipping native Turnip stack (VirGL set up separately)."
+    pkg install -y mesa mesa-vulkan-icd-swrast mesa-demos glmark2
+fi
+
 echo
 echo "[+] KDE Plasma (native) installed."
 echo "    Launch it with:  kdestart-native.sh [zink|virgl|software|--nogpu]"
